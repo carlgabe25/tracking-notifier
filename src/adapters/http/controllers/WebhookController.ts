@@ -1,0 +1,165 @@
+import { Request, Response } from 'express';
+import { ConfigureWebhookService } from '../../../application/services/ConfigureWebhookService';
+import { IWebhookConfigRepository } from '../../../ports/IWebhookConfigRepository';
+import { logger } from '../../../infrastructure/logger/logger';
+
+function getTenantIdFromHeader(header: string | string[] | undefined): string | null {
+  if (Array.isArray(header) && header.length > 0) {
+    return header[0];
+  }
+  if (typeof header === 'string') {
+    return header;
+  }
+  return null;
+}
+
+type TenantHeaderGetter = (h: string | string[] | undefined) => string | null;
+const getTenantIdFromHeader2: TenantHeaderGetter = (header) => {
+  if (Array.isArray(header) && header.length > 0) {
+    return header[0];
+  }
+  if (typeof header === 'string') {
+    return header;
+  }
+  return null;
+}
+
+export class WebhookController {
+  constructor(
+    private configureWebhookService: ConfigureWebhookService,
+    private webhookConfigRepository: IWebhookConfigRepository
+  ) {}
+
+  async configureWebhook(req: Request, res: Response): Promise<void> {
+    try {
+      const tenantId = getTenantIdFromHeader2(req.headers['x-tenant-id']) as string;
+      const { url } = req.body;
+
+      if (!tenantId) {
+        res.status(400).json({
+          success: false,
+          error: 'Missing required header: X-Tenant-Id'
+        });
+        return;
+      }
+
+      logger.info({ tenantId, url }, 'Configuring webhook');
+
+      const result = await this.configureWebhookService.saveWebhookConfig({
+        tenantId,
+        url
+      });
+
+      if (!result.success) {
+        res.status(400).json({
+          success: false,
+          error: result.error
+        });
+        return;
+      }
+
+      res.status(201).json({
+        success: true,
+        webhook: {
+          id: result.config!.id,
+          url: result.config!.url,
+          active: result.config!.active,
+          createdAt: result.config!.createdAt
+        }
+      });
+    } catch (error) {
+      logger.error(error, 'Error configuring webhook');
+      res.status(500).json({
+        success: false,
+        error: 'Internal server error'
+      });
+    }
+  }
+
+  async listWebhooks(req: Request, res: Response): Promise<void> {
+    try {
+      const tenantId = getTenantIdFromHeader2(req.headers['x-tenant-id']) as string;
+
+      if (!tenantId) {
+        res.status(400).json({
+          success: false,
+          error: 'Missing required header: X-Tenant-Id'
+        });
+        return;
+      }
+
+      logger.info({ tenantId }, 'Listing webhooks');
+
+      const webhooks = await this.webhookConfigRepository.findByTenantId(tenantId);
+
+      res.status(200).json({
+        success: true,
+        webhooks: webhooks.map((w: any) => ({
+          id: w.id,
+          url: w.url,
+          active: w.active,
+          createdAt: w.createdAt,
+          updatedAt: w.updatedAt
+        }))
+      });
+    } catch (error) {
+      logger.error(error, 'Error listing webhooks');
+      res.status(500).json({
+        success: false,
+        error: 'Internal server error'
+      });
+    }
+  }
+
+  async updateWebhook(req: Request, res: Response): Promise<void> {
+    try {
+      const header = req.headers['x-tenant-id'];
+      const rawTenantId = getTenantIdFromHeader2(header);
+      
+      if (!rawTenantId) {
+        res.status(400).json({
+          success: false,
+          error: 'Missing required header: X-Tenant-Id'
+        });
+        return;
+      }
+
+      const tenantId: string = rawTenantId;
+      const { configId } = req.params;
+      const { url, active } = req.body;
+
+      logger.info({ tenantId, configId: configId as string }, 'Updating webhook');
+
+      const result = await this.configureWebhookService.updateWebhookConfig({
+        configId,
+        tenantId,
+        url,
+        active
+      });
+
+      if (!result.success) {
+        res.status(400).json({
+          success: false,
+          error: result.error
+        });
+        return;
+      }
+
+      res.status(200).json({
+        success: true,
+        webhook: {
+          id: result.config!.id,
+          url: result.config!.url,
+          active: result.config!.active,
+          updatedAt: result.config!.updatedAt
+        }
+      });
+    } catch (error) {
+      logger.error(error, 'Error updating webhook');
+      res.status(500).json({
+        success: false,
+        error: 'Internal server error'
+      });
+    }
+  }
+}
