@@ -12,7 +12,7 @@ export class ConfigureWebhookService {
     if (!input.tenantId || !input.url) {
       return {
         success: false,
-        error: 'tenantId and url are required'
+        error: 'El identificador del tenant y la URL son obligatorios'
       };
     }
 
@@ -22,7 +22,7 @@ export class ConfigureWebhookService {
     } catch {
       return {
         success: false,
-        error: 'Invalid URL format'
+        error: 'El formato de la URL no es válido'
       };
     }
 
@@ -54,14 +54,14 @@ export class ConfigureWebhookService {
     if (!config) {
       return {
         success: false,
-        error: 'Webhook config not found'
+        error: 'No se encontró la configuración del webhook'
       };
     }
 
     if (config.tenantId !== input.tenantId) {
       return {
         success: false,
-        error: 'Tenant mismatch'
+        error: 'El tenant no corresponde a esta configuración'
       };
     }
 
@@ -72,7 +72,7 @@ export class ConfigureWebhookService {
       } catch {
         return {
           success: false,
-          error: 'Invalid URL format'
+          error: 'El formato de la URL no es válido'
         };
       }
     }

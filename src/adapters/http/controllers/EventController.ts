@@ -12,7 +12,7 @@ export class EventController {
       if (!tenantId) {
         res.status(400).json({
           success: false,
-          error: 'Missing required header: X-Tenant-Id'
+          error: 'Falta el encabezado obligatorio: X-Tenant-Id'
         });
         return;
       }
@@ -21,7 +21,7 @@ export class EventController {
 
       logger.info(
         { tenantId, eventId, shipmentId, status },
-        'Registering event'
+        'Registrando evento'
       );
 
       const result = await this.registerEventService.execute({
@@ -51,10 +51,10 @@ export class EventController {
         }
       });
     } catch (error) {
-      logger.error(error, 'Error registering event');
+      logger.error(error, 'Error al registrar el evento');
       res.status(500).json({
         success: false,
-        error: 'Internal server error'
+        error: 'Error interno del servidor'
       });
     }
   }

@@ -38,12 +38,12 @@ export class WebhookController {
       if (!tenantId) {
         res.status(400).json({
           success: false,
-          error: 'Missing required header: X-Tenant-Id'
+          error: 'Falta el encabezado obligatorio: X-Tenant-Id'
         });
         return;
       }
 
-      logger.info({ tenantId, url }, 'Configuring webhook');
+      logger.info({ tenantId, url }, 'Configurando el webhook');
 
       const result = await this.configureWebhookService.saveWebhookConfig({
         tenantId,
@@ -68,10 +68,10 @@ export class WebhookController {
         }
       });
     } catch (error) {
-      logger.error(error, 'Error configuring webhook');
+      logger.error(error, 'Error al configurar el webhook');
       res.status(500).json({
         success: false,
-        error: 'Internal server error'
+        error: 'Error interno del servidor'
       });
     }
   }
@@ -83,12 +83,12 @@ export class WebhookController {
       if (!tenantId) {
         res.status(400).json({
           success: false,
-          error: 'Missing required header: X-Tenant-Id'
+          error: 'Falta el encabezado obligatorio: X-Tenant-Id'
         });
         return;
       }
 
-      logger.info({ tenantId }, 'Listing webhooks');
+      logger.info({ tenantId }, 'Listando los webhooks');
 
       const webhooks = await this.webhookConfigRepository.findByTenantId(tenantId);
 
@@ -103,10 +103,10 @@ export class WebhookController {
         }))
       });
     } catch (error) {
-      logger.error(error, 'Error listing webhooks');
+      logger.error(error, 'Error al listar los webhooks');
       res.status(500).json({
         success: false,
-        error: 'Internal server error'
+        error: 'Error interno del servidor'
       });
     }
   }
@@ -119,7 +119,7 @@ export class WebhookController {
       if (!rawTenantId) {
         res.status(400).json({
           success: false,
-          error: 'Missing required header: X-Tenant-Id'
+          error: 'Falta el encabezado obligatorio: X-Tenant-Id'
         });
         return;
       }
@@ -128,7 +128,7 @@ export class WebhookController {
       const { configId } = req.params;
       const { url, active } = req.body;
 
-      logger.info({ tenantId, configId: configId as string }, 'Updating webhook');
+      logger.info({ tenantId, configId: configId as string }, 'Actualizando el webhook');
 
       const result = await this.configureWebhookService.updateWebhookConfig({
         configId,
@@ -155,10 +155,10 @@ export class WebhookController {
         }
       });
     } catch (error) {
-      logger.error(error, 'Error updating webhook');
+      logger.error(error, 'Error al actualizar el webhook');
       res.status(500).json({
         success: false,
-        error: 'Internal server error'
+        error: 'Error interno del servidor'
       });
     }
   }

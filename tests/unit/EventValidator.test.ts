@@ -23,7 +23,7 @@ describe('EventValidator', () => {
       });
 
       expect(result.valid).toBe(false);
-      expect(result.errors).toContain('eventId is required');
+      expect(result.errors).toContain('El campo eventId es obligatorio');
     });
 
     it('should fail if eventId is not a UUID', () => {
@@ -35,7 +35,7 @@ describe('EventValidator', () => {
       });
 
       expect(result.valid).toBe(false);
-      expect(result.errors).toContain('eventId must be a valid UUID');
+      expect(result.errors).toContain('El campo eventId debe ser un UUID válido');
     });
 
     it('should fail if status is invalid', () => {
@@ -47,7 +47,7 @@ describe('EventValidator', () => {
       });
 
       expect(result.valid).toBe(false);
-      expect(result.errors.some((e) => e.includes('status must be one of'))).toBe(true);
+      expect(result.errors.some((e) => e.includes('El campo status debe ser uno de:'))).toBe(true);
     });
   });
 
@@ -86,7 +86,7 @@ describe('EventValidator', () => {
       );
 
       expect(result.valid).toBe(false);
-      expect(result.error).toContain('Invalid transition');
+      expect(result.error).toContain('Transición no válida');
     });
 
     it('should not allow transition from terminal state ENTREGADA', () => {
@@ -96,7 +96,7 @@ describe('EventValidator', () => {
       );
 
       expect(result.valid).toBe(false);
-      expect(result.error).toContain('terminal state');
+      expect(result.error).toContain('estado terminal');
     });
 
     it('should not allow transition from terminal state DEVUELTA', () => {
@@ -106,7 +106,7 @@ describe('EventValidator', () => {
       );
 
       expect(result.valid).toBe(false);
-      expect(result.error).toContain('terminal state');
+      expect(result.error).toContain('estado terminal');
     });
   });
 });

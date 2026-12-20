@@ -14,7 +14,7 @@ export class GetShipmentHistoryService {
     if (!input.tenantId || !input.shipmentId) {
       return {
         success: false,
-        error: 'tenantId and shipmentId are required'
+        error: 'Los campos tenantId y shipmentId son obligatorios'
       };
     }
 

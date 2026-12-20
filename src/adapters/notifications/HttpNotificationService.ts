@@ -15,31 +15,27 @@ export class HttpNotificationService implements INotificationService {
       });
 
       if (response.status >= 200 && response.status < 300) {
-        logger.info({ url, status: response.status }, 'Webhook delivered successfully');
+        logger.info({ url, status: response.status }, 'Webhook entregado correctamente');
         return { success: true };
       } else {
-        const error = `Unexpected status code: ${response.status}`;
+        const error = `Código de estado inesperado: ${response.status}`;
         logger.warn({ url, status: response.status }, error);
         return { success: false, error };
       }
     } catch (err: any) {
-      let errorMessage = 'Unknown error';
+      let errorMessage = 'Error desconocido al enviar el webhook';
 
       if (axios.isAxiosError(err)) {
         if (err.code === 'ECONNABORTED') {
-          errorMessage = 'Request timeout';
+          errorMessage = 'La solicitud agotó el tiempo de espera';
         } else if (err.response) {
-          errorMessage = `HTTP ${err.response.status}`;
+          errorMessage = `Error HTTP ${err.response.status}`;
         } else if (err.request) {
-          errorMessage = `No response from server: ${err.code}`;
-        } else {
-          errorMessage = err.message;
+          errorMessage = `El servidor no respondió (código: ${err.code})`;
         }
-      } else if (err instanceof Error) {
-        errorMessage = err.message;
       }
 
-      logger.error({ url, error: errorMessage }, 'Webhook delivery failed');
+      logger.error({ url, error: errorMessage, cause: err }, 'No se pudo entregar el webhook');
       return { success: false, error: errorMessage };
     }
   }

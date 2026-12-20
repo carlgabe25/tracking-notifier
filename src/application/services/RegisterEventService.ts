@@ -38,7 +38,7 @@ export class RegisterEventService {
       return {
         success: true,
         event: existingEvent,
-        error: 'Event already processed (idempotent)'
+        error: 'El evento ya había sido procesado (solicitud idempotente)'
       };
     }
 

@@ -33,7 +33,7 @@ export class HistoryController {
       if (!tenantId) {
         res.status(400).json({
           success: false,
-          error: 'Missing required header: X-Tenant-Id'
+          error: 'Falta el encabezado obligatorio: X-Tenant-Id'
         });
         return;
       }
@@ -42,7 +42,7 @@ export class HistoryController {
 
       logger.info(
         { tenantId, shipmentId: shipmentIdVar as string },
-        'Fetching shipment history'
+        'Consultando el historial de envíos'
       );
 
       const result = await this.getShipmentHistoryService.execute({
@@ -63,10 +63,10 @@ export class HistoryController {
         events: result.events
       });
     } catch (error) {
-      logger.error(error, 'Error fetching shipment history');
+      logger.error(error, 'Error al consultar el historial de envíos');
       res.status(500).json({
         success: false,
-        error: 'Internal server error'
+        error: 'Error interno del servidor'
       });
     }
   }

@@ -21,7 +21,7 @@ export class NotificationQueue {
   start(): void {
     if (this.processingInterval) return;
 
-    logger.info('Starting notification queue processor');
+    logger.info('Iniciando el procesador de la cola de notificaciones');
     this.processingInterval = setInterval(() => this.processRetries(), 10000); // Check every 10 seconds
   }
 
@@ -29,7 +29,7 @@ export class NotificationQueue {
     if (this.processingInterval) {
       clearInterval(this.processingInterval);
       this.processingInterval = null;
-      logger.info('Stopped notification queue processor');
+      logger.info('Se detuvo el procesador de la cola de notificaciones');
     }
   }
 
@@ -46,7 +46,7 @@ export class NotificationQueue {
         await this.processNotification(notification);
       }
     } catch (error) {
-      logger.error(error, 'Error processing notification retries');
+      logger.error(error, 'Error al procesar los reintentos de notificaciones');
     }
   }
 
@@ -59,7 +59,7 @@ export class NotificationQueue {
       await this.notificationRepository.update(notification);
       logger.warn(
         { notificationId: notification.id, maxAttempts: this.MAX_ATTEMPTS },
-        'Notification failed after max retries'
+        'La notificación falló tras alcanzar el máximo de reintentos'
       );
       return;
     }
@@ -70,7 +70,7 @@ export class NotificationQueue {
       notification.status = 'failed';
       notification.failedAt = new Date();
       await this.notificationRepository.update(notification);
-      logger.error({ configId: notification.webhookConfigId }, 'Webhook config not found');
+      logger.error({ configId: notification.webhookConfigId }, 'No se encontró la configuración del webhook');
       return;
     }
 
@@ -84,7 +84,7 @@ export class NotificationQueue {
       await this.notificationRepository.update(notification);
       logger.error(
         { tenantId: notification.tenantId, eventId: notification.eventId },
-        'Event for notification not found'
+        'No se encontró el evento asociado a la notificación'
       );
       return;
     }
@@ -105,7 +105,7 @@ export class NotificationQueue {
 
     logger.info(
       { notificationId: notification.id, url: webhookConfig.url, attempt: nextAttemptNumber },
-      'Sending notification'
+      'Enviando notificación'
     );
 
     const result = await this.notificationService.sendWebhook(webhookConfig.url, payload);
@@ -125,19 +125,19 @@ export class NotificationQueue {
     if (result.success) {
       notification.status = 'delivered';
       notification.nextRetryAt = undefined;
-      logger.info({ notificationId: notification.id }, 'Notification delivered successfully');
+      logger.info({ notificationId: notification.id }, 'Notificación entregada correctamente');
     } else {
       if (nextAttemptNumber < this.MAX_ATTEMPTS) {
         const backoffSeconds = this.getBackoffDelay(nextAttemptNumber);
         notification.nextRetryAt = new Date(Date.now() + backoffSeconds * 1000);
         logger.info(
           { notificationId: notification.id, retryAt: notification.nextRetryAt, backoffSeconds },
-          'Scheduling retry'
+          'Programando un reintento'
         );
       } else {
         notification.status = 'failed';
         notification.failedAt = new Date();
-        logger.warn({ notificationId: notification.id }, 'Max retries reached');
+        logger.warn({ notificationId: notification.id }, 'Se alcanzó el máximo de reintentos');
       }
     }
 

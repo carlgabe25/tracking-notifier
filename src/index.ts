@@ -74,23 +74,23 @@ export async function startServer(): Promise<void> {
     notificationQueue.start();
 
     app.listen(port, () => {
-      logger.info(`Server listening on port ${port}`);
+      logger.info(`Servidor escuchando en el puerto ${port}`);
     });
 
     // Graceful shutdown
     process.on('SIGTERM', async () => {
-      logger.info('SIGTERM received, shutting down gracefully');
+      logger.info('Se recibió SIGTERM; cerrando el servidor de forma controlada');
       notificationQueue.stop();
       process.exit(0);
     });
 
     process.on('SIGINT', async () => {
-      logger.info('SIGINT received, shutting down gracefully');
+      logger.info('Se recibió SIGINT; cerrando el servidor de forma controlada');
       notificationQueue.stop();
       process.exit(0);
     });
   } catch (error) {
-    logger.error(error, 'Failed to start server');
+    logger.error(error, 'No se pudo iniciar el servidor');
     process.exit(1);
   }
 }

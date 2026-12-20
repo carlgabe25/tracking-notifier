@@ -12,7 +12,7 @@ export const pool = new Pool({
 });
 
 pool.on('error', (err) => {
-  console.error('Unexpected error on idle client', err);
+  console.error('Error inesperado en una conexión inactiva', err);
 });
 
 export async function initializeDatabase(): Promise<void> {
@@ -103,7 +103,7 @@ export async function initializeDatabase(): Promise<void> {
       ON notification_attempts(notification_id);
     `);
 
-    console.log('Database initialized successfully');
+    console.log('Base de datos inicializada correctamente');
   } finally {
     client.release();
   }

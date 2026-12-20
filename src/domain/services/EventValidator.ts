@@ -10,15 +10,15 @@ export class EventValidator {
     const errors: string[] = [];
 
     if (!event.eventId) {
-      errors.push('eventId is required');
+      errors.push('El campo eventId es obligatorio');
     } else if (typeof event.eventId !== 'string' || !UUID_PATTERN.test(event.eventId)) {
-      errors.push('eventId must be a valid UUID');
+      errors.push('El campo eventId debe ser un UUID válido');
     }
-    if (!event.tenantId) errors.push('tenantId is required');
-    if (!event.shipmentId) errors.push('shipmentId is required');
-    if (!event.status) errors.push('status is required');
+    if (!event.tenantId) errors.push('El campo tenantId es obligatorio');
+    if (!event.shipmentId) errors.push('El campo shipmentId es obligatorio');
+    if (!event.status) errors.push('El campo status es obligatorio');
     if (!Object.values(ShipmentStatus).includes(event.status as ShipmentStatus)) {
-      errors.push(`status must be one of ${Object.values(ShipmentStatus).join(', ')}`);
+      errors.push(`El campo status debe ser uno de: ${Object.values(ShipmentStatus).join(', ')}`);
     }
 
     return {
@@ -48,7 +48,7 @@ export class EventValidator {
     if (TERMINAL_STATES.has(currentStatus)) {
       return {
         valid: false,
-        error: `Cannot transition from terminal state ${currentStatus}`
+        error: `No se puede cambiar desde el estado terminal ${currentStatus}`
       };
     }
 
@@ -56,7 +56,7 @@ export class EventValidator {
       const allowedStates = STATE_TRANSITIONS[currentStatus];
       return {
         valid: false,
-        error: `Invalid transition from ${currentStatus} to ${newStatus}. Allowed states: ${allowedStates.join(', ')}`
+        error: `Transición no válida de ${currentStatus} a ${newStatus}. Estados permitidos: ${allowedStates.join(', ')}`
       };
     }
 
