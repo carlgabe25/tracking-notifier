@@ -33,7 +33,7 @@ export class WebhookController {
   async configureWebhook(req: Request, res: Response): Promise<void> {
     try {
       const tenantId = getTenantIdFromHeader2(req.headers['x-tenant-id']) as string;
-      const { url } = req.body;
+      const { url, secret } = req.body;
 
       if (!tenantId) {
         res.status(400).json({
@@ -47,7 +47,8 @@ export class WebhookController {
 
       const result = await this.configureWebhookService.saveWebhookConfig({
         tenantId,
-        url
+        url,
+        secret
       });
 
       if (!result.success) {
@@ -126,7 +127,7 @@ export class WebhookController {
 
       const tenantId: string = rawTenantId;
       const { configId } = req.params;
-      const { url, active } = req.body;
+      const { url, secret, active } = req.body;
 
       logger.info({ tenantId, configId: configId as string }, 'Actualizando el webhook');
 
@@ -134,6 +135,7 @@ export class WebhookController {
         configId,
         tenantId,
         url,
+        secret,
         active
       });
 

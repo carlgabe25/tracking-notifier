@@ -209,9 +209,12 @@ curl -X POST http://localhost:3000/webhook-config \
   -H "X-Tenant-Id: tenant-123" \
   -H "Content-Type: application/json" \
   -d '{
-    "url": "https://your-domain.com/webhooks/tracking"
+    "url": "https://your-domain.com/webhooks/tracking",
+    "secret": "<secreto-aleatorio-de-al-menos-32-bytes>"
   }'
 ```
+
+El campo `secret` es obligatorio al crear el webhook. Genera una clave aleatoria de al menos 32 bytes y configura el mismo valor en el receptor. No se devuelve en las respuestas; al actualizar el webhook, puedes enviar una nueva clave para rotarla. Los webhooks existentes deben recibir una clave con `PUT` antes de poder entregar notificaciones firmadas.
 
 **Respuesta (201 Created)**:
 ```json
@@ -241,9 +244,12 @@ curl -X PUT http://localhost:3000/webhook-config/webhook-uuid \
   -H "Content-Type: application/json" \
   -d '{
     "url": "https://new-domain.com/webhooks",
+    "secret": "<nueva-clave-aleatoria>",
     "active": false
   }'
 ```
+
+Cada solicitud enviada incluye `X-Webhook-Signature: sha256=<hex>`. La firma es HMAC-SHA256 de los bytes UTF-8 del cuerpo JSON exacto enviado. El receptor debe verificarla con su clave antes de procesar el cuerpo; no debe volver a serializar el JSON para calcular la firma.
 
 ### 6. Health Check (GET /health)
 
@@ -322,6 +328,7 @@ CREATE TABLE webhook_configs (
   id UUID PRIMARY KEY,
   tenant_id VARCHAR(255) NOT NULL,
   url TEXT NOT NULL,
+  secret TEXT,
   active BOOLEAN NOT NULL DEFAULT true,
   created_at TIMESTAMP WITH TIME ZONE NOT NULL,
   updated_at TIMESTAMP WITH TIME ZONE NOT NULL
@@ -429,7 +436,7 @@ No se loguean datos sensibles (passwords, tokens).
 
 ## Próximos Pasos
 
-- [ ] Implementar HMAC signature en payload de webhooks
+- [x] Implementar HMAC signature en payload de webhooks
 - [ ] Agregar OpenAPI/Swagger spec
 - [ ] OpenTelemetry metrics a Datadog
 - [ ] CI/CD pipeline (GitHub Actions)

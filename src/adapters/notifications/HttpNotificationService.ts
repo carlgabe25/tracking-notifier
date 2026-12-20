@@ -1,16 +1,36 @@
-import axios, { AxiosError } from 'axios';
+import axios from 'axios';
+import { createHmac } from 'crypto';
 import { INotificationService } from '../../ports/INotificationService';
 import { logger } from '../../infrastructure/logger/logger';
 
 export class HttpNotificationService implements INotificationService {
   private readonly TIMEOUT_MS = 5000;
 
-  async sendWebhook(url: string, payload: Record<string, unknown>): Promise<{ success: boolean; error?: string }> {
+  async sendWebhook(
+    url: string,
+    payload: Record<string, unknown>,
+    secret: string | null
+  ): Promise<{ success: boolean; error?: string }> {
+    if (!secret) {
+      const error = 'La configuración del webhook no tiene una clave HMAC';
+      logger.error({ url }, error);
+      return { success: false, error };
+    }
+
     try {
-      const response = await axios.post(url, payload, {
+      const body = JSON.stringify(payload);
+      if (body === undefined) {
+        const error = 'No se pudo serializar el cuerpo del webhook';
+        logger.error({ url }, error);
+        return { success: false, error };
+      }
+
+      const signature = createHmac('sha256', secret).update(body, 'utf8').digest('hex');
+      const response = await axios.post(url, body, {
         timeout: this.TIMEOUT_MS,
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'X-Webhook-Signature': `sha256=${signature}`
         }
       });
 

@@ -7,9 +7,9 @@ export class PostgresWebhookConfigRepository implements IWebhookConfigRepository
 
   async save(config: WebhookConfig): Promise<void> {
     await this.pool.query(
-      `INSERT INTO webhook_configs (id, tenant_id, url, active, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [config.id, config.tenantId, config.url, config.active, config.createdAt, config.updatedAt]
+      `INSERT INTO webhook_configs (id, tenant_id, url, secret, active, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [config.id, config.tenantId, config.url, config.secret, config.active, config.createdAt, config.updatedAt]
     );
   }
 
@@ -41,8 +41,8 @@ export class PostgresWebhookConfigRepository implements IWebhookConfigRepository
 
   async update(config: WebhookConfig): Promise<void> {
     await this.pool.query(
-      `UPDATE webhook_configs SET url = $1, active = $2, updated_at = $3 WHERE id = $4`,
-      [config.url, config.active, config.updatedAt, config.id]
+      `UPDATE webhook_configs SET url = $1, secret = $2, active = $3, updated_at = $4 WHERE id = $5`,
+      [config.url, config.secret, config.active, config.updatedAt, config.id]
     );
   }
 
@@ -55,6 +55,7 @@ export class PostgresWebhookConfigRepository implements IWebhookConfigRepository
       id: row.id,
       tenantId: row.tenant_id,
       url: row.url,
+      secret: row.secret ?? null,
       active: row.active,
       createdAt: row.created_at,
       updatedAt: row.updated_at

@@ -2,6 +2,7 @@ export interface WebhookConfig {
   id: string;
   tenantId: string;
   url: string;
+  secret: string | null;
   active: boolean;
   createdAt: Date;
   updatedAt: Date;

@@ -57,6 +57,7 @@ describe('NotificationQueue', () => {
         id: 'webhook-1',
         tenantId: 'tenant-1',
         url: 'http://localhost:8080/',
+        secret: 'webhook-secret',
         active: true,
         createdAt: eventTime,
         updatedAt: eventTime
@@ -92,7 +93,8 @@ describe('NotificationQueue', () => {
         fechaEvento: '2026-12-19T15:00:00.000Z',
         observacion: 'Paquete en tránsito',
         attempt: 1
-      }
+      },
+      'webhook-secret'
     );
   });
 });

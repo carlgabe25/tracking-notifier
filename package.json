@@ -8,7 +8,7 @@
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
     "test": "jest --testPathIgnorePatterns=tests/integration",
-    "test:integration": "jest --runInBand --runTestsByPath tests/integration/PostgresEventRepository.integration.test.ts",
+    "test:integration": "jest --runInBand --testPathIgnorePatterns=tests/unit",
     "test:watch": "jest --watch --testPathIgnorePatterns=tests/integration"
   },
   "keywords": [],

@@ -8,11 +8,12 @@ export class ConfigureWebhookService {
   async saveWebhookConfig(input: {
     tenantId: string;
     url: string;
+    secret: string;
   }): Promise<{ success: boolean; error?: string; config?: WebhookConfig }> {
-    if (!input.tenantId || !input.url) {
+    if (!input.tenantId || !input.url || typeof input.secret !== 'string' || !input.secret) {
       return {
         success: false,
-        error: 'El identificador del tenant y la URL son obligatorios'
+        error: 'El identificador del tenant, la URL y la clave HMAC son obligatorios'
       };
     }
 
@@ -30,6 +31,7 @@ export class ConfigureWebhookService {
       id: uuidv4(),
       tenantId: input.tenantId,
       url: input.url,
+      secret: input.secret,
       active: true,
       createdAt: new Date(),
       updatedAt: new Date()
@@ -47,6 +49,7 @@ export class ConfigureWebhookService {
     configId: string | any;
     tenantId: string;
     url?: string;
+    secret?: string;
     active?: boolean;
   }): Promise<{ success: boolean; error?: string; config?: WebhookConfig }> {
     const config = await this.webhookConfigRepository.findById(input.configId);
@@ -75,6 +78,23 @@ export class ConfigureWebhookService {
           error: 'El formato de la URL no es válido'
         };
       }
+    }
+
+    if (input.secret !== undefined) {
+      if (typeof input.secret !== 'string' || !input.secret) {
+        return {
+          success: false,
+          error: 'La clave HMAC no puede estar vacía'
+        };
+      }
+      config.secret = input.secret;
+    }
+
+    if (!config.secret) {
+      return {
+        success: false,
+        error: 'La configuración del webhook requiere una clave HMAC'
+      };
     }
 
     if (input.active !== undefined) {

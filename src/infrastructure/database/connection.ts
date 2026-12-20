@@ -50,10 +50,16 @@ export async function initializeDatabase(): Promise<void> {
         id UUID PRIMARY KEY,
         tenant_id VARCHAR(255) NOT NULL,
         url TEXT NOT NULL,
+        secret TEXT,
         active BOOLEAN NOT NULL DEFAULT true,
         created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
+    `);
+
+    await client.query(`
+      ALTER TABLE webhook_configs
+      ADD COLUMN IF NOT EXISTS secret TEXT;
     `);
 
     await client.query(`

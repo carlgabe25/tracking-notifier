@@ -108,7 +108,11 @@ export class NotificationQueue {
       'Enviando notificación'
     );
 
-    const result = await this.notificationService.sendWebhook(webhookConfig.url, payload);
+    const result = await this.notificationService.sendWebhook(
+      webhookConfig.url,
+      payload,
+      webhookConfig.secret
+    );
 
     // Record attempt
     const attempt: NotificationAttempt = {
